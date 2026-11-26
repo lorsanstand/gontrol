@@ -15,6 +15,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
+// TODO: написать тесты
+
 type HubClient struct {
 	client protov1.HubAgentServiceClient
 }
@@ -52,7 +54,6 @@ func NewHubClient(logger *slog.Logger, addr string, timeout time.Duration, retri
 }
 
 // SendHeartbeat отправялет хабу heartbeat.
-// Если статус код не равен 201 возращает ошибку.
 func (h *HubClient) SendHeartbeat(ctx context.Context, heartbeat models.HeartbeatRequest) (*models.HeartbeatResponse, error) {
 	protoReq := &protov1.HeartbeatRequest{Id: heartbeat.AgentID.String()}
 
@@ -65,7 +66,6 @@ func (h *HubClient) SendHeartbeat(ctx context.Context, heartbeat models.Heartbea
 }
 
 // SendTaskResult отправляет хабу результат задачи.
-// Если статус код не равен 201 возращает ошибку.
 func (h *HubClient) SendTaskResult(ctx context.Context, taskResult models.TaskResult) error {
 	protoReq := &protov1.TaskResultRequest{
 		Id:         taskResult.ID.String(),
@@ -82,7 +82,6 @@ func (h *HubClient) SendTaskResult(ctx context.Context, taskResult models.TaskRe
 }
 
 // RegisterAgent регистрирует агента.
-// Если статус код не равен 201 возращает ошибку.
 func (h *HubClient) RegisterAgent(ctx context.Context, createAgent models.RegisterAgentRequest) (*models.RegisterAgentResponse, error) {
 	protoReq := toRegisterAgentRequestProto(createAgent)
 
