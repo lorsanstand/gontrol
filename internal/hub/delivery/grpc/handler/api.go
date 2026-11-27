@@ -8,8 +8,6 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	protov1 "github.com/lorsanstand/gontrol/contracts/gen/proto/v1"
-	"github.com/lorsanstand/gontrol/internal/hub"
-	"github.com/lorsanstand/gontrol/internal/hub/service"
 	"github.com/lorsanstand/gontrol/internal/models"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -20,17 +18,17 @@ import (
 type ServerAPI struct {
 	protov1.UnimplementedHubAgentServiceServer
 	log       *slog.Logger
-	task      *service.TaskService
-	hb        *service.HeartbeatService
-	agent     *service.AgentService
+	task      TaskService
+	hb        HeartbeatService
+	agent     AgentService
 	validator *validator.Validate
 }
 
 func NewServerAPI(
 	logger *slog.Logger,
-	task *service.TaskService,
-	heartbeat *service.HeartbeatService,
-	agent *service.AgentService,
+	task TaskService,
+	heartbeat HeartbeatService,
+	agent AgentService,
 ) *ServerAPI {
 	return &ServerAPI{agent: agent, task: task, hb: heartbeat, log: logger, validator: validator.New()}
 }
@@ -53,7 +51,7 @@ func (s *ServerAPI) RegisterAgent(ctx context.Context, req *protov1.RegisterAgen
 		return nil, returnCode(err)
 	}
 
-	return &protov1.RegisterAgentResponse{Id: agent.ID.String(), HeartbeatTtl: int64(hub.TimeSendHeartbeat * time.Second)}, nil
+	return &protov1.RegisterAgentResponse{Id: agent.ID.String(), HeartbeatTtl: int64(agent.HeartbeatTTL * time.Second)}, nil
 }
 
 func (s *ServerAPI) SendHeartbeat(ctx context.Context, req *protov1.HeartbeatRequest) (*protov1.HeartbeatResponse, error) {

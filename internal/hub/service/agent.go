@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/google/uuid"
+	"github.com/lorsanstand/gontrol/internal/hub"
 	"github.com/lorsanstand/gontrol/internal/hub/store"
 
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
@@ -69,7 +71,7 @@ func (a *AgentService) Get(ctx context.Context, id uuid.UUID) (*modelsHub.Agent,
 }
 
 // Register сохраняет агента и спецификацию ее команд.
-func (a *AgentService) Register(ctx context.Context, agentReq models.RegisterAgentRequest) (*modelsHub.Agent, error) {
+func (a *AgentService) Register(ctx context.Context, agentReq models.RegisterAgentRequest) (*models.RegisterAgentResponse, error) {
 	id, err := a.genID()
 	if err != nil {
 		return nil, fmt.Errorf("generate id: %w", err)
@@ -85,7 +87,9 @@ func (a *AgentService) Register(ctx context.Context, agentReq models.RegisterAge
 		return nil, fmt.Errorf("save command specification: %w", err)
 	}
 
-	return agentDB, nil
+	resp := &models.RegisterAgentResponse{ID: agentDB.ID, HeartbeatTTL: hub.TimeSendHeartbeat * time.Second}
+
+	return resp, nil
 }
 
 // EditNameAgent изменяет имя агента.
