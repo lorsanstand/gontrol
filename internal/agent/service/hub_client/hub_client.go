@@ -23,7 +23,7 @@ type HubClient struct {
 
 func inteceptorLogger(l *slog.Logger) grpclog.Logger {
 	return grpclog.LoggerFunc(func(ctx context.Context, lvl grpclog.Level, msg string, fields ...any) {
-		l.Log(ctx, slog.Level(lvl), msg, fields)
+		l.Log(ctx, slog.Level(lvl), msg, fields...)
 	})
 }
 
