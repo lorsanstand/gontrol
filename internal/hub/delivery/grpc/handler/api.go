@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 	"log/slog"
-	"time"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
@@ -18,17 +17,17 @@ import (
 type ServerAPI struct {
 	protov1.UnimplementedHubAgentServiceServer
 	log       *slog.Logger
-	task      TaskService
-	hb        HeartbeatService
-	agent     AgentService
-	validator *validator.Validate
+	task      taskService
+	hb        heartbeatService
+	agent     agentService
+	validator validatorInterface
 }
 
 func NewServerAPI(
 	logger *slog.Logger,
-	task TaskService,
-	heartbeat HeartbeatService,
-	agent AgentService,
+	task taskService,
+	heartbeat heartbeatService,
+	agent agentService,
 ) *ServerAPI {
 	return &ServerAPI{agent: agent, task: task, hb: heartbeat, log: logger, validator: validator.New()}
 }
@@ -42,7 +41,7 @@ func (s *ServerAPI) RegisterAgent(ctx context.Context, req *protov1.RegisterAgen
 
 	if err = s.validator.StructCtx(ctx, regAgent); err != nil {
 		s.log.Debug("error validate", slog.Any("error", err))
-		return nil, status.Errorf(codes.InvalidArgument, "validate: %w", err)
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	agent, err := s.agent.Register(ctx, *regAgent)
@@ -51,7 +50,7 @@ func (s *ServerAPI) RegisterAgent(ctx context.Context, req *protov1.RegisterAgen
 		return nil, returnCode(err)
 	}
 
-	return &protov1.RegisterAgentResponse{Id: agent.ID.String(), HeartbeatTtl: int64(agent.HeartbeatTTL * time.Second)}, nil
+	return &protov1.RegisterAgentResponse{Id: agent.ID.String(), HeartbeatTtl: int64(agent.HeartbeatTTL)}, nil
 }
 
 func (s *ServerAPI) SendHeartbeat(ctx context.Context, req *protov1.HeartbeatRequest) (*protov1.HeartbeatResponse, error) {
@@ -91,7 +90,7 @@ func (s *ServerAPI) SendTaskResult(ctx context.Context, req *protov1.TaskResultR
 
 	if err = s.validator.StructCtx(ctx, taskResult); err != nil {
 		s.log.Debug("error validate", slog.Any("error", err))
-		return nil, status.Errorf(codes.InvalidArgument, "validate: %w", err)
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	err = s.task.SaveResult(ctx, taskResult.ID, taskResult.Result, taskResult.TimeExecMS)

@@ -8,15 +8,21 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+var (
+	ErrAgentNotFound = status.Error(codes.NotFound, "agent not found")
+	ErrTaskNotFound  = status.Error(codes.NotFound, "task not found")
+	ErrUnhandled     = status.Error(codes.Internal, "unhandled error")
+)
+
 func returnCode(err error) error {
 	switch {
 	case errors.Is(err, service.ErrAgentNotFound):
-		return status.Error(codes.NotFound, "agent not found")
+		return ErrAgentNotFound
 	case errors.Is(err, service.ErrTaskNotFound):
-		return status.Error(codes.NotFound, "task not found")
+		return ErrTaskNotFound
 	case errors.Is(err, service.ErrValidation):
 		return status.Error(codes.InvalidArgument, err.Error())
 	default:
-		return status.Error(codes.Internal, "unhandled error")
+		return ErrUnhandled
 	}
 }
