@@ -42,7 +42,7 @@ func TestServerAPI_RegisterAgent(t *testing.T) {
 	require.NoError(t, err)
 	id := uuid.MustParse("018f3a3b-3a0b-7123-8456-426614174000")
 
-	respDTO := models.RegisterAgentResponse{id, hub.TimeSendHeartbeat * time.Second}
+	respDTO := models.RegisterAgentResponse{ID: id, HeartbeatTTL: hub.TimeSendHeartbeat * time.Second}
 	expected := &protov1.RegisterAgentResponse{Id: respDTO.ID.String(), HeartbeatTtl: int64(respDTO.HeartbeatTTL)}
 
 	errTest := errors.New("err")
@@ -115,7 +115,7 @@ func TestServerAPI_SendHeartbeat(t *testing.T) {
 	respDTO := models.HeartbeatResponse{AgentID: id,
 		Task: &models.Task{ID: taskID,
 			Command: "test_command",
-			Args:    map[string]json.RawMessage{"test_args": json.RawMessage{}},
+			Args:    map[string]json.RawMessage{"test_args": {}},
 		},
 	}
 	expected := toProtoHearbeatResponse(respDTO)
