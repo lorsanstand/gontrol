@@ -5,11 +5,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/go-playground/validator"
+	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
 	"github.com/lorsanstand/gontrol/internal/hub/service"
-	"github.com/lorsanstand/gontrol/internal/models"
 	"github.com/lorsanstand/gontrol/internal/utils"
 )
 
@@ -138,33 +137,6 @@ func (a *AgentHandler) PatchEditDesc(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusOK)
-}
-
-func (a *AgentHandler) PostRegisterAgent(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	var createAgent models.CreateAgent
-
-	err := json.NewDecoder(r.Body).Decode(&createAgent)
-	if err != nil {
-		a.log.Debug("invalid json", slog.Any("error", err))
-		utils.WriteError(w, "Invalid json", http.StatusBadRequest)
-		return
-	}
-
-	if err = a.validator.StructCtx(ctx, createAgent); err != nil {
-		utils.WriteError(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	agent, err := a.agent.Register(ctx, createAgent)
-	if err != nil {
-		ReturnErrors(w, "error create agent", err)
-		return
-	}
-
-	newAgent := models.Agent{ID: agent.ID, Hostname: agent.Hostname, OS: agent.OS}
-
-	utils.WriteJSON(w, newAgent, http.StatusCreated)
 }
 
 func (a *AgentHandler) GetCommandSpecs(w http.ResponseWriter, r *http.Request) {

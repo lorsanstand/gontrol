@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/lorsanstand/gontrol/internal/hub"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
 	"github.com/lorsanstand/gontrol/internal/hub/service/mocks"
 	"github.com/lorsanstand/gontrol/internal/hub/store"
@@ -229,7 +230,7 @@ func TestAgentService_Register(t *testing.T) {
 		},
 	}
 
-	createAgent := models.CreateAgent{
+	createAgent := models.RegisterAgentRequest{
 		Hostname:     "test_hostname",
 		OS:           "test_os",
 		CommandSpecs: commands,
@@ -251,12 +252,12 @@ func TestAgentService_Register(t *testing.T) {
 		CreatedAt:   time.Now(),
 	}
 
-	expected := agentDB
+	expected := models.RegisterAgentResponse{ID: agentDB.ID, HeartbeatTTL: hub.TimeSendHeartbeat * time.Second}
 
 	tests := []struct {
 		name       string
 		expectErr  error
-		expected   *modelsHub.Agent
+		expected   *models.RegisterAgentResponse
 		genID      genIDMock
 		setupMocks func(r *mocks.MockagentRepository, c *mocks.MockcommandSpecsRepository)
 	}{

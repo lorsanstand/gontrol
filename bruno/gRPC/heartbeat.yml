@@ -1,0 +1,17 @@
+info:
+  name: heartbeat
+  type: grpc
+  seq: 1
+
+grpc:
+  url: 0.0.0.0:8088
+  method: /proto.v1.HubAgentService/SendHeartbeat
+  methodType: unary
+  protoFilePath: ../contracts/proto/v1/gontrol.proto
+  message:
+    - title: message 1
+      message: |-
+        {
+          "id": "agent_id"
+        }
+  auth: inherit
