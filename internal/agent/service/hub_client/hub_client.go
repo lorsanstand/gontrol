@@ -15,8 +15,6 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-// TODO: написать тесты
-
 type HubClient struct {
 	client protov1.HubAgentServiceClient
 }

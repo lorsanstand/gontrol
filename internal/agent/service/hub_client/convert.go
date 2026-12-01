@@ -15,7 +15,7 @@ func toHeartbeatResponseDTO(hb *protov1.HeartbeatResponse) (*models.HeartbeatRes
 		return nil, fmt.Errorf("nil pointer deference")
 	}
 
-	id, err := uuid.Parse(hb.Id)
+	agentID, err := uuid.Parse(hb.Id)
 	if err != nil {
 		return nil, fmt.Errorf("parse agent id: %w", err)
 	}
@@ -28,15 +28,15 @@ func toHeartbeatResponseDTO(hb *protov1.HeartbeatResponse) (*models.HeartbeatRes
 			args[name] = json.RawMessage(raw)
 		}
 
-		id, err = uuid.Parse(hb.Task.Id)
+		taskID, err := uuid.Parse(hb.Task.Id)
 		if err != nil {
 			return nil, fmt.Errorf("parse id: %w", err)
 		}
 
-		task = &models.Task{ID: id, Command: hb.Task.Command, Args: args}
+		task = &models.Task{ID: taskID, Command: hb.Task.Command, Args: args}
 	}
 
-	return &models.HeartbeatResponse{AgentID: id, Task: task}, nil
+	return &models.HeartbeatResponse{AgentID: agentID, Task: task}, nil
 }
 
 func toRegisterAgentRequestProto(req models.RegisterAgentRequest) *protov1.RegisterAgentRequest {
@@ -58,16 +58,16 @@ func toRegisterAgentRequestProto(req models.RegisterAgentRequest) *protov1.Regis
 
 func toArgSpecProto(arg models.ArgSpec) *protov1.ArgSpec {
 	return &protov1.ArgSpec{
-		Label: arg.Label,
-		Name: arg.Name,
-		Type: string(arg.Type),
-		Required: arg.Required,
+		Label:       arg.Label,
+		Name:        arg.Name,
+		Type:        string(arg.Type),
+		Required:    arg.Required,
 		Placeholder: arg.Placeholder,
-		Min: ptrIntToInt64(arg.Min),
-		Max: ptrIntToInt64(arg.Max),
-		MinLength: ptrIntToInt64(arg.MinLength),
-		MaxLength: ptrIntToInt64(arg.MaxLength),
-		Enum: arg.Enum,
+		Min:         ptrIntToInt64(arg.Min),
+		Max:         ptrIntToInt64(arg.Max),
+		MinLength:   ptrIntToInt64(arg.MinLength),
+		MaxLength:   ptrIntToInt64(arg.MaxLength),
+		Enum:        arg.Enum,
 	}
 }
 
