@@ -60,3 +60,8 @@ type CreateTask struct {
 	Command string                     `json:"command" validate:"required,min=1,max=30"`
 	Args    map[string]json.RawMessage `json:"args,omitempty" validate:"dive,keys,min=1,max=30,endkeys"`
 }
+
+type TaskResult struct {
+	Result []byte
+	ExecMs int
+}
