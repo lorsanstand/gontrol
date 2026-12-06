@@ -118,7 +118,11 @@ func (t *TaskHandler) WsConnectionTaskResult(w http.ResponseWriter, r *http.Requ
 	userID := uuid.New()
 
 	resultCh := t.task.NewConnection(userID)
-	defer t.task.CloseConnection(userID)
+	defer func() {
+		if err := t.task.CloseConnection(userID); err != nil {
+			t.log.Error("error close connection task", slog.Any("error", err))
+		}
+	}()
 
 	closeCh := make(chan struct{})
 	go func() {
