@@ -15,6 +15,7 @@ func RegisterRoutes(
 	taskRouter.Post("/", taskHandler.PostCreateTask)
 	taskRouter.Get("/{id}", taskHandler.GetTask)
 	taskRouter.Get("/agent/{id}", taskHandler.GetTaskByAgentID)
+	taskRouter.Get("/result/ws", taskHandler.WsConnectionTaskResult)
 
 	agentRouter := chi.NewRouter()
 	agentRouter.Get("/{id}", agentHandler.GetAgent)

@@ -61,7 +61,7 @@ type CreateTask struct {
 }
 
 type TaskResult struct {
-	ID     uuid.UUID
-	Result []byte
-	ExecMs int
+	ID     uuid.UUID `json:"id"`
+	Result []byte    `json:"result"`
+	ExecMs int       `json:"exec_ms"`
 }
