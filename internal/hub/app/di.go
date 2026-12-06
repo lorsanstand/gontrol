@@ -28,6 +28,7 @@ type DI struct {
 	db     *sql.DB
 
 	stateAgentRepo *in_memory.AgentStateStore
+	taskConnRepo   *in_memory.TaskConnStore
 	agentRepo      *postgres.AgentRepository
 	commandRepo    *postgres.CommandSpecsRepository
 	taskRepo       *postgres.TaskRepository
@@ -94,6 +95,14 @@ func (d *DI) GetAgentStateRepo() *in_memory.AgentStateStore {
 	return d.stateAgentRepo
 }
 
+func (d *DI) GetTaskConnRepo() *in_memory.TaskConnStore {
+	if d.taskConnRepo == nil {
+		d.taskConnRepo = in_memory.NewTaskConnStore()
+	}
+
+	return d.taskConnRepo
+}
+
 func (d *DI) GetAgentRepo() *postgres.AgentRepository {
 	if d.agentRepo == nil {
 		d.agentRepo = postgres.NewAgentRepository(d.GetDB())
@@ -128,7 +137,7 @@ func (d *DI) GetAgentService() *service.AgentService {
 
 func (d *DI) GetTaskService() *service.TaskService {
 	if d.taskService == nil {
-		d.taskService = service.NewTasksService(d.GetLogger(), d.GetTaskRepo(), d.GetCommandRepo())
+		d.taskService = service.NewTasksService(d.GetLogger(), d.GetTaskRepo(), d.GetCommandRepo(), d.GetTaskConnRepo())
 	}
 
 	return d.taskService

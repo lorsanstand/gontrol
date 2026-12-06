@@ -13,7 +13,7 @@ type TaskConnStore struct {
 	store map[uuid.UUID]chan *modelsHub.TaskResult
 }
 
-func NewTaskResultStore() *TaskConnStore {
+func NewTaskConnStore() *TaskConnStore {
 	return &TaskConnStore{store: make(map[uuid.UUID]chan *modelsHub.TaskResult)}
 }
 
