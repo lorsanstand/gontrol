@@ -10,7 +10,7 @@ import (
 )
 
 func TestTaskConnStore_NewConn(t *testing.T) {
-	s := NewTaskResultStore()
+	s := NewTaskConnStore()
 	id := uuid.New()
 
 	ch := s.NewConn(id)
@@ -35,7 +35,7 @@ func TestTaskConnStore_Send(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := NewTaskResultStore()
+			s := NewTaskConnStore()
 			var ch <-chan *modelsHub.TaskResult
 			if tt.newConn {
 				ch = s.NewConn(id)
@@ -54,7 +54,7 @@ func TestTaskConnStore_Send(t *testing.T) {
 }
 
 func TestTaskConnStore_SendAll(t *testing.T) {
-	s := NewTaskResultStore()
+	s := NewTaskConnStore()
 	firstID := uuid.New()
 	secondID := uuid.New()
 	firstConn := s.NewConn(firstID)
@@ -84,7 +84,7 @@ func TestTaskConnStore_Close(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := NewTaskResultStore()
+			s := NewTaskConnStore()
 			var ch <-chan *modelsHub.TaskResult
 			if tt.newConn {
 				ch = s.NewConn(id)
@@ -103,7 +103,7 @@ func TestTaskConnStore_Close(t *testing.T) {
 }
 
 func TestTaskConnStore_CloseAll(t *testing.T) {
-	s := NewTaskResultStore()
+	s := NewTaskConnStore()
 	firstConn := s.NewConn(uuid.New())
 	secondConn := s.NewConn(uuid.New())
 
