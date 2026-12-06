@@ -9,7 +9,7 @@ import (
 
 //go:generate mockgen -destination=mocks/mock_task_service.go -package=mocks . taskService
 type taskService interface {
-	SaveResult(ctx context.Context, id uuid.UUID, result string, timeExecMS int) error
+	SaveResult(ctx context.Context, id uuid.UUID, result []byte, timeExecMS int) error
 }
 
 //go:generate mockgen -destination=mocks/mock_heartbeat_service.go -package=mocks . heartbeatService

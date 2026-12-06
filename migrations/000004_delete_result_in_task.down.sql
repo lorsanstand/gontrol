@@ -1,0 +1,2 @@
+ALTER TABLE Tasks
+ADD COLUMN result TEXT;

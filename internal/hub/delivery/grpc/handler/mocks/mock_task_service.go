@@ -42,7 +42,7 @@ func (m *MocktaskService) EXPECT() *MocktaskServiceMockRecorder {
 }
 
 // SaveResult mocks base method.
-func (m *MocktaskService) SaveResult(ctx context.Context, id uuid.UUID, result string, timeExecMS int) error {
+func (m *MocktaskService) SaveResult(ctx context.Context, id uuid.UUID, result []byte, timeExecMS int) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SaveResult", ctx, id, result, timeExecMS)
 	ret0, _ := ret[0].(error)

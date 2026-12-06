@@ -193,7 +193,7 @@ func TestServerAPI_SendTaskResult(t *testing.T) {
 			name:      "successful",
 			expectErr: nil,
 			setupMocks: func(t *mocks.MocktaskService, v *mocks.MockvalidatorInterface) {
-				t.EXPECT().SaveResult(gomock.Any(), reqDTO.ID, reqDTO.Result, reqDTO.TimeExecMS).Return(nil).Times(1)
+				t.EXPECT().SaveResult(gomock.Any(), reqDTO.ID, req.Result, reqDTO.TimeExecMS).Return(nil).Times(1)
 				v.EXPECT().StructCtx(gomock.Any(), reqDTO).Return(nil).Times(1)
 			},
 		},
@@ -201,7 +201,7 @@ func TestServerAPI_SendTaskResult(t *testing.T) {
 			name:      "error task not found",
 			expectErr: ErrTaskNotFound,
 			setupMocks: func(t *mocks.MocktaskService, v *mocks.MockvalidatorInterface) {
-				t.EXPECT().SaveResult(gomock.Any(), reqDTO.ID, reqDTO.Result, reqDTO.TimeExecMS).Return(service.ErrTaskNotFound).Times(1)
+				t.EXPECT().SaveResult(gomock.Any(), reqDTO.ID, req.Result, reqDTO.TimeExecMS).Return(service.ErrTaskNotFound).Times(1)
 				v.EXPECT().StructCtx(gomock.Any(), reqDTO).Return(nil).Times(1)
 			},
 		},
@@ -209,7 +209,7 @@ func TestServerAPI_SendTaskResult(t *testing.T) {
 			name:      "error unhandled save task result",
 			expectErr: ErrUnhandled,
 			setupMocks: func(t *mocks.MocktaskService, v *mocks.MockvalidatorInterface) {
-				t.EXPECT().SaveResult(gomock.Any(), reqDTO.ID, reqDTO.Result, reqDTO.TimeExecMS).Return(errTest).Times(1)
+				t.EXPECT().SaveResult(gomock.Any(), reqDTO.ID, req.Result, reqDTO.TimeExecMS).Return(errTest).Times(1)
 				v.EXPECT().StructCtx(gomock.Any(), reqDTO).Return(nil).Times(1)
 			},
 		},

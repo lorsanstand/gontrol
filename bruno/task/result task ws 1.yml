@@ -1,0 +1,18 @@
+info:
+  name: result task ws
+  type: websocket
+  seq: 5
+
+websocket:
+  url: ws://127.0.0.1:8089/api/v1/tasks/result/ws
+  message:
+    - title: message 1
+      selected: false
+      message:
+        type: json
+        data: ""
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

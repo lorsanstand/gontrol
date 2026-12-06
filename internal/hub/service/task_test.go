@@ -203,35 +203,37 @@ func TestTaskService_Pop(t *testing.T) {
 }
 
 func TestTaskService_SaveResult(t *testing.T) {
-	result := "test_result"
+	result := []byte("test_result")
 	execMs := 50
 	id := uuid.New()
 	errTest := errors.New("test")
+	taskResult := modelsHub.TaskResult{ID: id, ExecMs: execMs, Result: result}
 
 	tests := []struct {
 		name       string
 		expectErr  error
-		setupMocks func(r *mocks.MocktasksRepository)
+		setupMocks func(r *mocks.MocktasksRepository, c *mocks.MocktaskConnRepository)
 	}{
 		{
 			name:      "successful",
 			expectErr: nil,
-			setupMocks: func(r *mocks.MocktasksRepository) {
-				r.EXPECT().EditResultByID(gomock.Any(), id, result, modelsHub.TaskStatusCompleted, execMs).Return(nil).Times(1)
+			setupMocks: func(r *mocks.MocktasksRepository, c *mocks.MocktaskConnRepository) {
+				r.EXPECT().EditExecMSByID(gomock.Any(), id, modelsHub.TaskStatusCompleted, execMs).Return(nil).Times(1)
+				c.EXPECT().SendAll(taskResult).Times(1)
 			},
 		},
 		{
 			name:      "error not found",
 			expectErr: ErrTaskNotFound,
-			setupMocks: func(r *mocks.MocktasksRepository) {
-				r.EXPECT().EditResultByID(gomock.Any(), id, result, modelsHub.TaskStatusCompleted, execMs).Return(store.ErrChangeData).Times(1)
+			setupMocks: func(r *mocks.MocktasksRepository, c *mocks.MocktaskConnRepository) {
+				r.EXPECT().EditExecMSByID(gomock.Any(), id, modelsHub.TaskStatusCompleted, execMs).Return(store.ErrChangeData).Times(1)
 			},
 		},
 		{
 			name:      "unhandled error",
 			expectErr: errTest,
-			setupMocks: func(r *mocks.MocktasksRepository) {
-				r.EXPECT().EditResultByID(gomock.Any(), id, result, modelsHub.TaskStatusCompleted, execMs).Return(errTest).Times(1)
+			setupMocks: func(r *mocks.MocktasksRepository, c *mocks.MocktaskConnRepository) {
+				r.EXPECT().EditExecMSByID(gomock.Any(), id, modelsHub.TaskStatusCompleted, execMs).Return(errTest).Times(1)
 			},
 		},
 	}
@@ -240,13 +242,62 @@ func TestTaskService_SaveResult(t *testing.T) {
 		runner := func(t *testing.T) {
 			ctl := gomock.NewController(t)
 			r := mocks.NewMocktasksRepository(ctl)
-			s := newTaskServiceMock(r)
+			c := mocks.NewMocktaskConnRepository(ctl)
+			s := TaskService{store: r, connStore: c}
 
 			ctx := context.Background()
 
-			tt.setupMocks(r)
+			tt.setupMocks(r, c)
 
 			err := s.SaveResult(ctx, id, result, execMs)
+			require.ErrorIs(t, err, tt.expectErr)
+		}
+
+		t.Run(tt.name, runner)
+	}
+}
+
+func TestTaskService_CloseConnection(t *testing.T) {
+	id := uuid.New()
+	errTest := errors.New("test")
+
+	tests := []struct {
+		name       string
+		expectErr  error
+		setupMocks func(c *mocks.MocktaskConnRepository)
+	}{
+		{
+			name:      "successful",
+			expectErr: nil,
+			setupMocks: func(c *mocks.MocktaskConnRepository) {
+				c.EXPECT().Close(id).Return(nil).Times(1)
+			},
+		},
+		{
+			name:      "error not found",
+			expectErr: ErrUserNotFound,
+			setupMocks: func(c *mocks.MocktaskConnRepository) {
+				c.EXPECT().Close(id).Return(store.ErrNotFound).Times(1)
+			},
+		},
+		{
+			name:      "unhandled error",
+			expectErr: errTest,
+			setupMocks: func(c *mocks.MocktaskConnRepository) {
+				c.EXPECT().Close(id).Return(errTest).Times(1)
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		runner := func(t *testing.T) {
+			ctl := gomock.NewController(t)
+			c := mocks.NewMocktaskConnRepository(ctl)
+			s := TaskService{connStore: c}
+
+			tt.setupMocks(c)
+
+			err := s.CloseConnection(id)
 			require.ErrorIs(t, err, tt.expectErr)
 		}
 
@@ -259,7 +310,6 @@ func TestTaskService_Add(t *testing.T) {
 	agentID := uuid.New()
 	taskDB := newDummyTask(id, agentID)
 	taskDB.ExecMs = nil
-	taskDB.Result = nil
 	taskCreate := modelsHub.CreateTask{AgentID: taskDB.AgentID, Command: taskDB.Command, Args: taskDB.Args}
 	errTest := errors.New("test")
 	commands := models.CommandSpecs{

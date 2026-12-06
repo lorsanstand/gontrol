@@ -93,7 +93,7 @@ func (s *ServerAPI) SendTaskResult(ctx context.Context, req *protov1.TaskResultR
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	err = s.task.SaveResult(ctx, taskResult.ID, taskResult.Result, taskResult.TimeExecMS)
+	err = s.task.SaveResult(ctx, taskResult.ID, req.Result, taskResult.TimeExecMS)
 	if err != nil {
 		s.log.Debug("error save task result", slog.Any("error", err))
 		return nil, returnCode(err)

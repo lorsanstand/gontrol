@@ -29,7 +29,6 @@ func TestTaskRepository_GetTaskByID_Successful(t *testing.T) {
 	ctx := context.Background()
 	id := uuid.New()
 	execMs := 50
-	result := "task_result"
 	m := map[string]string{"test": "test"}
 
 	data, err := json.Marshal(m)
@@ -44,7 +43,6 @@ func TestTaskRepository_GetTaskByID_Successful(t *testing.T) {
 		Command:   "test_command",
 		Args:      data,
 		ExecMs:    &execMs,
-		Result:    &result,
 		CreatedAt: time.Now(),
 	}
 
@@ -96,7 +94,6 @@ func TestTaskRepository_NextTaskByAgentID_Successful(t *testing.T) {
 	ctx := context.Background()
 	agentID := uuid.New()
 	execMs := 50
-	result := "task_result"
 	m := map[string]string{"test": "test"}
 
 	data, err := json.Marshal(m)
@@ -111,7 +108,6 @@ func TestTaskRepository_NextTaskByAgentID_Successful(t *testing.T) {
 		Command:   "test_command",
 		Args:      data,
 		ExecMs:    &execMs,
-		Result:    &result,
 		CreatedAt: time.Now(),
 	}
 
@@ -163,7 +159,6 @@ func TestTaskRepository_GetTasksByAgentID_Successful(t *testing.T) {
 	ctx := context.Background()
 	agentID := uuid.New()
 	execMs := 50
-	result := "task_result"
 	m := map[string]string{"test": "test"}
 
 	data, err := json.Marshal(m)
@@ -179,7 +174,6 @@ func TestTaskRepository_GetTasksByAgentID_Successful(t *testing.T) {
 			Command:   "test_command",
 			Args:      data,
 			ExecMs:    &execMs,
-			Result:    &result,
 			CreatedAt: time.Now(),
 		},
 		{
@@ -189,7 +183,6 @@ func TestTaskRepository_GetTasksByAgentID_Successful(t *testing.T) {
 			Command:   "test_command_2",
 			Args:      data,
 			ExecMs:    &execMs,
-			Result:    &result,
 			CreatedAt: time.Now(),
 		},
 	}
@@ -248,7 +241,6 @@ func TestTaskRepository_CreateTask_Successful(t *testing.T) {
 	ctx := context.Background()
 	id := uuid.New()
 	execMs := 50
-	result := "task_result"
 	m := map[string]string{"test": "test"}
 
 	data, err := json.Marshal(m)
@@ -263,7 +255,6 @@ func TestTaskRepository_CreateTask_Successful(t *testing.T) {
 		Command:   "test_command",
 		Args:      data,
 		ExecMs:    &execMs,
-		Result:    &result,
 		CreatedAt: time.Now(),
 	}
 
@@ -274,7 +265,6 @@ func TestTaskRepository_CreateTask_Successful(t *testing.T) {
 		Command: taskDB.Command,
 		Args:    taskDB.Args,
 		ExecMs:  taskDB.ExecMs,
-		Result:  taskDB.Result,
 	}
 
 	expected, err := toTask(taskDB)
@@ -295,7 +285,6 @@ func TestTaskRepository_CreateTask_UnhandledError(t *testing.T) {
 	ctx := context.Background()
 	id := uuid.New()
 	execMs := 50
-	result := "task_result"
 	m := map[string]string{"test": "test"}
 
 	data, err := json.Marshal(m)
@@ -310,7 +299,6 @@ func TestTaskRepository_CreateTask_UnhandledError(t *testing.T) {
 		Command:   "test_command",
 		Args:      data,
 		ExecMs:    &execMs,
-		Result:    &result,
 		CreatedAt: time.Now(),
 	}
 
@@ -321,7 +309,6 @@ func TestTaskRepository_CreateTask_UnhandledError(t *testing.T) {
 		Command: taskDB.Command,
 		Args:    taskDB.Args,
 		ExecMs:  taskDB.ExecMs,
-		Result:  taskDB.Result,
 	}
 
 	expected, err := toTask(taskDB)
@@ -393,13 +380,13 @@ func TestTaskRepository_EditResultByID_Successful(t *testing.T) {
 	ctx := context.Background()
 	id := uuid.New()
 	status := modelsHub.TaskStatusPending
-	result := "test_result"
+
 	execMs := 50
 
-	editTask := gen.EditResultTaskByIDParams{ID: id, Status: string(status), Result: &result, ExecMs: &execMs}
+	editTask := gen.EditExecuteTaskByIDParams{ID: id, Status: string(status), ExecMs: &execMs}
 
-	q.EXPECT().EditResultTaskByID(ctx, editTask).Return(&sqlResultMock{rows: 1}, nil)
-	err := repo.EditResultByID(ctx, id, result, status, execMs)
+	q.EXPECT().EditExecuteTaskByID(ctx, editTask).Return(&sqlResultMock{rows: 1}, nil)
+	err := repo.EditExecMSByID(ctx, id, status, execMs)
 	require.NoError(t, err)
 }
 
@@ -412,13 +399,12 @@ func TestTaskRepository_EditResultByID_ErrNoChangeData(t *testing.T) {
 	ctx := context.Background()
 	id := uuid.New()
 	status := modelsHub.TaskStatusPending
-	result := "test_result"
 	execMs := 50
 
-	editTask := gen.EditResultTaskByIDParams{ID: id, Status: string(status), Result: &result, ExecMs: &execMs}
+	editTask := gen.EditExecuteTaskByIDParams{ID: id, Status: string(status), ExecMs: &execMs}
 
-	q.EXPECT().EditResultTaskByID(ctx, editTask).Return(&sqlResultMock{rows: 0}, nil)
-	err := repo.EditResultByID(ctx, id, result, status, execMs)
+	q.EXPECT().EditExecuteTaskByID(ctx, editTask).Return(&sqlResultMock{rows: 0}, nil)
+	err := repo.EditExecMSByID(ctx, id, status, execMs)
 	require.ErrorIs(t, err, store.ErrChangeData)
 }
 
@@ -431,12 +417,11 @@ func TestTaskRepository_EditResultByID_UnhandledError(t *testing.T) {
 	ctx := context.Background()
 	id := uuid.New()
 	status := modelsHub.TaskStatusPending
-	result := "test_result"
 	execMs := 50
 
-	editTask := gen.EditResultTaskByIDParams{ID: id, Status: string(status), Result: &result, ExecMs: &execMs}
+	editTask := gen.EditExecuteTaskByIDParams{ID: id, Status: string(status), ExecMs: &execMs}
 
-	q.EXPECT().EditResultTaskByID(ctx, editTask).Return(&sqlResultMock{rows: 1}, sql.ErrConnDone)
-	err := repo.EditResultByID(ctx, id, result, status, execMs)
+	q.EXPECT().EditExecuteTaskByID(ctx, editTask).Return(&sqlResultMock{rows: 1}, sql.ErrConnDone)
+	err := repo.EditExecMSByID(ctx, id, status, execMs)
 	require.Error(t, err)
 }

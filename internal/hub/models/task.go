@@ -51,7 +51,6 @@ type Task struct {
 	Command   string                     `json:"command"`
 	Args      map[string]json.RawMessage `json:"args"`
 	ExecMs    *int                       `json:"exec_ms"`
-	Result    *string                    `json:"result"`
 	CreatedAt time.Time                  `json:"created_at"`
 }
 
@@ -59,4 +58,10 @@ type CreateTask struct {
 	AgentID uuid.UUID                  `json:"agent_id" validate:"required,uuid7"`
 	Command string                     `json:"command" validate:"required,min=1,max=30"`
 	Args    map[string]json.RawMessage `json:"args,omitempty" validate:"dive,keys,min=1,max=30,endkeys"`
+}
+
+type TaskResult struct {
+	ID     uuid.UUID `json:"id"`
+	Result []byte    `json:"result"`
+	ExecMs int       `json:"exec_ms"`
 }

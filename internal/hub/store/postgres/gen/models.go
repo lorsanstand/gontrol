@@ -32,6 +32,5 @@ type Task struct {
 	Command   string
 	Args      []byte
 	ExecMs    *int
-	Result    *string
 	CreatedAt time.Time
 }

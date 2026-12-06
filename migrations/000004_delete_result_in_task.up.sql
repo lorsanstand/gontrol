@@ -1,0 +1,2 @@
+ALTER TABLE Tasks
+DROP COLUMN result;
