@@ -119,6 +119,21 @@ func (mr *MockQuerierMockRecorder) EditDescAgentByID(ctx, arg any) *gomock.Call 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EditDescAgentByID", reflect.TypeOf((*MockQuerier)(nil).EditDescAgentByID), ctx, arg)
 }
 
+// EditExecuteTaskByID mocks base method.
+func (m *MockQuerier) EditExecuteTaskByID(ctx context.Context, arg postgres.EditExecuteTaskByIDParams) (sql.Result, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "EditExecuteTaskByID", ctx, arg)
+	ret0, _ := ret[0].(sql.Result)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// EditExecuteTaskByID indicates an expected call of EditExecuteTaskByID.
+func (mr *MockQuerierMockRecorder) EditExecuteTaskByID(ctx, arg any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EditExecuteTaskByID", reflect.TypeOf((*MockQuerier)(nil).EditExecuteTaskByID), ctx, arg)
+}
+
 // EditNameAgentByID mocks base method.
 func (m *MockQuerier) EditNameAgentByID(ctx context.Context, arg postgres.EditNameAgentByIDParams) (sql.Result, error) {
 	m.ctrl.T.Helper()
@@ -132,21 +147,6 @@ func (m *MockQuerier) EditNameAgentByID(ctx context.Context, arg postgres.EditNa
 func (mr *MockQuerierMockRecorder) EditNameAgentByID(ctx, arg any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EditNameAgentByID", reflect.TypeOf((*MockQuerier)(nil).EditNameAgentByID), ctx, arg)
-}
-
-// EditResultTaskByID mocks base method.
-func (m *MockQuerier) EditResultTaskByID(ctx context.Context, arg postgres.EditResultTaskByIDParams) (sql.Result, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "EditResultTaskByID", ctx, arg)
-	ret0, _ := ret[0].(sql.Result)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// EditResultTaskByID indicates an expected call of EditResultTaskByID.
-func (mr *MockQuerierMockRecorder) EditResultTaskByID(ctx, arg any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EditResultTaskByID", reflect.TypeOf((*MockQuerier)(nil).EditResultTaskByID), ctx, arg)
 }
 
 // EditStatusTaskByID mocks base method.

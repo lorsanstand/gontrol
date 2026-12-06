@@ -57,18 +57,18 @@ func (mr *MocktasksRepositoryMockRecorder) CreateTask(ctx, task any) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateTask", reflect.TypeOf((*MocktasksRepository)(nil).CreateTask), ctx, task)
 }
 
-// EditResultByID mocks base method.
-func (m *MocktasksRepository) EditResultByID(ctx context.Context, id uuid.UUID, resultStr string, status models.TaskStatus, execTimeMS int) error {
+// EditExecMSByID mocks base method.
+func (m *MocktasksRepository) EditExecMSByID(ctx context.Context, id uuid.UUID, status models.TaskStatus, execTimeMS int) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "EditResultByID", ctx, id, resultStr, status, execTimeMS)
+	ret := m.ctrl.Call(m, "EditExecMSByID", ctx, id, status, execTimeMS)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// EditResultByID indicates an expected call of EditResultByID.
-func (mr *MocktasksRepositoryMockRecorder) EditResultByID(ctx, id, resultStr, status, execTimeMS any) *gomock.Call {
+// EditExecMSByID indicates an expected call of EditExecMSByID.
+func (mr *MocktasksRepositoryMockRecorder) EditExecMSByID(ctx, id, status, execTimeMS any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EditResultByID", reflect.TypeOf((*MocktasksRepository)(nil).EditResultByID), ctx, id, resultStr, status, execTimeMS)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EditExecMSByID", reflect.TypeOf((*MocktasksRepository)(nil).EditExecMSByID), ctx, id, status, execTimeMS)
 }
 
 // EditStatusByID mocks base method.

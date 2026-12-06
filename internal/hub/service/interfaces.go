@@ -39,6 +39,7 @@ type commandSpecsRepository interface {
 	GetCommandSpecs(ctx context.Context, agentID uuid.UUID) (models.CommandSpecs, error)
 }
 
+//go:generate mockgen -destination=mocks/mock_conn_repo.go -package=mocks . taskConnRepository
 type taskConnRepository interface {
 	NewConn(id uuid.UUID) <-chan *modelsHub.TaskResult
 	Send(id uuid.UUID, result modelsHub.TaskResult) error
