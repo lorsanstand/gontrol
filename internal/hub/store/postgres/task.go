@@ -125,7 +125,6 @@ func (t *TaskRepository) EditStatusByID(ctx context.Context, id uuid.UUID, statu
 // Возращает ошибку store.ErrChangeData если ни одна строка не изменилась
 func (t *TaskRepository) EditExecMSByID(ctx context.Context,
 	id uuid.UUID,
-	resultStr string,
 	status modelsHub.TaskStatus,
 	execTimeMS int) error {
 

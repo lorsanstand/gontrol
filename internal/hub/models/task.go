@@ -51,7 +51,6 @@ type Task struct {
 	Command   string                     `json:"command"`
 	Args      map[string]json.RawMessage `json:"args"`
 	ExecMs    *int                       `json:"exec_ms"`
-	Result    *string                    `json:"result"`
 	CreatedAt time.Time                  `json:"created_at"`
 }
 
@@ -62,6 +61,7 @@ type CreateTask struct {
 }
 
 type TaskResult struct {
+	ID     uuid.UUID
 	Result []byte
 	ExecMs int
 }

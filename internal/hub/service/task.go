@@ -14,14 +14,20 @@ import (
 
 // TaskService структура для работы с задачами для агента.
 type TaskService struct {
-	log   *slog.Logger
-	store tasksRepository
-	specs commandSpecsRepository
-	genID generatorID
+	log       *slog.Logger
+	store     tasksRepository
+	specs     commandSpecsRepository
+	connStore taskConnRepository
+	genID     generatorID
 }
 
-func NewTasksService(logger *slog.Logger, storage tasksRepository, specs commandSpecsRepository) *TaskService {
-	return &TaskService{store: storage, log: logger, genID: uuid.NewV7, specs: specs}
+func NewTasksService(
+	logger *slog.Logger,
+	storage tasksRepository,
+	specs commandSpecsRepository,
+	connStorage taskConnRepository,
+) *TaskService {
+	return &TaskService{store: storage, log: logger, genID: uuid.NewV7, specs: specs, connStore: connStorage}
 }
 
 // Add создает задачу и назначает ее указанному агенту.
@@ -55,7 +61,6 @@ func (t *TaskService) Add(ctx context.Context, taskCreate modelsHub.CreateTask) 
 		Command: taskCreate.Command,
 		Args:    taskCreate.Args,
 		ExecMs:  nil,
-		Result:  nil,
 	}
 
 	taskDB, err := t.store.CreateTask(ctx, task)
@@ -90,17 +95,20 @@ func (t *TaskService) Pop(ctx context.Context, agentID uuid.UUID) (*modelsHub.Ta
 	return taskDB, nil
 }
 
-// SaveResult сохраняет результат задачи, время выполнения и меняет статус на completed.
+// SaveResult отправляет результат задачи, время выполнения пользователю и меняет статус на completed.
 // Возращает ErrTaskNotFound если задача не существует.
-func (t *TaskService) SaveResult(ctx context.Context, id uuid.UUID, result string, execMS int) error {
-	err := t.store.EditResultByID(ctx, id, result, modelsHub.TaskStatusCompleted, execMS)
+func (t *TaskService) SaveResult(ctx context.Context, id uuid.UUID, result []byte, execMS int) error {
+	err := t.store.EditExecMSByID(ctx, id, modelsHub.TaskStatusCompleted, execMS)
 	if err != nil {
 		if errors.Is(err, store.ErrChangeData) {
 			return ErrTaskNotFound
 		}
-
 		return fmt.Errorf("save result task: %w", err)
 	}
+
+	// TODO: в будущем добавить UserID для отправления отдельно
+	taskResult := modelsHub.TaskResult{Result: result, ID: id, ExecMs: execMS}
+	t.connStore.SendAll(taskResult)
 
 	return nil
 }
@@ -128,4 +136,24 @@ func (t *TaskService) GetByAgentID(ctx context.Context, id uuid.UUID) ([]modelsH
 	}
 
 	return taskDB, nil
+}
+
+// NewConnection создает новое соединение для получения результата задачи.
+// Возращает канал, который будет передавать результаты.
+func (t *TaskService) NewConnection(userID uuid.UUID) <-chan *modelsHub.TaskResult {
+	return t.connStore.NewConn(userID)
+}
+
+// CloseConnection закрывает соединение.
+// Если соединение с таким id не найдено, возращает ErrUserNotFound.
+func (t *TaskService) CloseConnection(userID uuid.UUID) error {
+	if err := t.connStore.Close(userID); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			return ErrUserNotFound
+		}
+
+		return fmt.Errorf("close connection: %w", err)
+	}
+
+	return nil
 }
