@@ -28,7 +28,6 @@ func toTask(taskDB gen.Task) (*modelsHub.Task, error) {
 		Command:   taskDB.Command,
 		Args:      *argsDB,
 		ExecMs:    taskDB.ExecMs,
-		Result:    taskDB.Result,
 		CreatedAt: taskDB.CreatedAt,
 	}, nil
 }

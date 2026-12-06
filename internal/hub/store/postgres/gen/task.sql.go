@@ -13,9 +13,9 @@ import (
 )
 
 const createTask = `-- name: CreateTask :one
-INSERT INTO Tasks (id, agent_id, status, command, args, exec_ms, result)
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
-        RETURNING id, agent_id, status, command, args, exec_ms, result, created_at
+INSERT INTO Tasks (id, agent_id, status, command, args, exec_ms)
+    VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING id, agent_id, status, command, args, exec_ms, created_at
 `
 
 type CreateTaskParams struct {
@@ -25,7 +25,6 @@ type CreateTaskParams struct {
 	Command string
 	Args    []byte
 	ExecMs  *int
-	Result  *string
 }
 
 func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error) {
@@ -36,7 +35,6 @@ func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, e
 		arg.Command,
 		arg.Args,
 		arg.ExecMs,
-		arg.Result,
 	)
 	var i Task
 	err := row.Scan(
@@ -46,7 +44,6 @@ func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, e
 		&i.Command,
 		&i.Args,
 		&i.ExecMs,
-		&i.Result,
 		&i.CreatedAt,
 	)
 	return i, err
@@ -61,25 +58,19 @@ func (q *Queries) DeleteTaskByID(ctx context.Context, id uuid.UUID) (sql.Result,
 	return q.db.ExecContext(ctx, deleteTaskByID, id)
 }
 
-const editResultTaskByID = `-- name: EditResultTaskByID :execresult
+const editExecuteTaskByID = `-- name: EditExecuteTaskByID :execresult
 UPDATE Tasks
-    SET status=$2, result=$3, exec_ms=$4 WHERE id=$1
+    SET status=$2, exec_ms=$3 WHERE id=$1
 `
 
-type EditResultTaskByIDParams struct {
+type EditExecuteTaskByIDParams struct {
 	ID     uuid.UUID
 	Status string
-	Result *string
 	ExecMs *int
 }
 
-func (q *Queries) EditResultTaskByID(ctx context.Context, arg EditResultTaskByIDParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, editResultTaskByID,
-		arg.ID,
-		arg.Status,
-		arg.Result,
-		arg.ExecMs,
-	)
+func (q *Queries) EditExecuteTaskByID(ctx context.Context, arg EditExecuteTaskByIDParams) (sql.Result, error) {
+	return q.db.ExecContext(ctx, editExecuteTaskByID, arg.ID, arg.Status, arg.ExecMs)
 }
 
 const editStatusTaskByID = `-- name: EditStatusTaskByID :execresult
@@ -97,7 +88,7 @@ func (q *Queries) EditStatusTaskByID(ctx context.Context, arg EditStatusTaskByID
 }
 
 const getTaskByID = `-- name: GetTaskByID :one
-SELECT id, agent_id, status, command, args, exec_ms, result, created_at FROM Tasks
+SELECT id, agent_id, status, command, args, exec_ms, created_at FROM Tasks
     WHERE id=$1
 `
 
@@ -111,14 +102,13 @@ func (q *Queries) GetTaskByID(ctx context.Context, id uuid.UUID) (Task, error) {
 		&i.Command,
 		&i.Args,
 		&i.ExecMs,
-		&i.Result,
 		&i.CreatedAt,
 	)
 	return i, err
 }
 
 const getTasksByAgentID = `-- name: GetTasksByAgentID :many
-SELECT id, agent_id, status, command, args, exec_ms, result, created_at FROM Tasks
+SELECT id, agent_id, status, command, args, exec_ms, created_at FROM Tasks
     WHERE agent_id=$1
 `
 
@@ -138,7 +128,6 @@ func (q *Queries) GetTasksByAgentID(ctx context.Context, agentID uuid.UUID) ([]T
 			&i.Command,
 			&i.Args,
 			&i.ExecMs,
-			&i.Result,
 			&i.CreatedAt,
 		); err != nil {
 			return nil, err
@@ -155,7 +144,7 @@ func (q *Queries) GetTasksByAgentID(ctx context.Context, agentID uuid.UUID) ([]T
 }
 
 const nextTaskByAgentID = `-- name: NextTaskByAgentID :one
-SELECT id, agent_id, status, command, args, exec_ms, result, created_at FROM Tasks
+SELECT id, agent_id, status, command, args, exec_ms, created_at FROM Tasks
     WHERE agent_id=$1 AND status='pending'
         ORDER BY created_at ASC LIMIT 1
 `
@@ -170,7 +159,6 @@ func (q *Queries) NextTaskByAgentID(ctx context.Context, agentID uuid.UUID) (Tas
 		&i.Command,
 		&i.Args,
 		&i.ExecMs,
-		&i.Result,
 		&i.CreatedAt,
 	)
 	return i, err

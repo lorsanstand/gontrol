@@ -40,7 +40,6 @@ func (t *TaskRepository) CreateTask(ctx context.Context, task modelsHub.Task) (*
 		Command: task.Command,
 		Args:    args,
 		ExecMs:  task.ExecMs,
-		Result:  task.Result,
 	}
 
 	taskDB, err := t.q.CreateTask(ctx, taskCreate)
@@ -122,22 +121,21 @@ func (t *TaskRepository) EditStatusByID(ctx context.Context, id uuid.UUID, statu
 	return ifChangesInDB(result)
 }
 
-// EditResultByID изменяет результат статус и время выполнения задачи по id задачи.
+// EditExecMSByID изменяет статус и время выполнения задачи по id задачи.
 // Возращает ошибку store.ErrChangeData если ни одна строка не изменилась
-func (t *TaskRepository) EditResultByID(ctx context.Context,
+func (t *TaskRepository) EditExecMSByID(ctx context.Context,
 	id uuid.UUID,
 	resultStr string,
 	status modelsHub.TaskStatus,
 	execTimeMS int) error {
 
-	taskResultDB := gen.EditResultTaskByIDParams{
+	taskResultDB := gen.EditExecuteTaskByIDParams{
 		ID:     id,
-		Result: &resultStr,
 		Status: string(status),
 		ExecMs: &execTimeMS,
 	}
 
-	result, err := t.q.EditResultTaskByID(ctx, taskResultDB)
+	result, err := t.q.EditExecuteTaskByID(ctx, taskResultDB)
 	if err != nil {
 		return fmt.Errorf("update task into DB: %w", err)
 	}
