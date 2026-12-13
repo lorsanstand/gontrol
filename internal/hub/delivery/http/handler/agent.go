@@ -8,17 +8,17 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
-	"github.com/lorsanstand/gontrol/internal/hub/service"
+	"github.com/lorsanstand/gontrol/internal/hub/service/agent_service"
 	"github.com/lorsanstand/gontrol/internal/utils"
 )
 
 type AgentHandler struct {
 	log       *slog.Logger
-	agent     *service.AgentService
+	agent     *agent_service.AgentService
 	validator *validator.Validate
 }
 
-func NewAgentHandler(logger *slog.Logger, store *service.AgentService) *AgentHandler {
+func NewAgentHandler(logger *slog.Logger, store *agent_service.AgentService) *AgentHandler {
 	return &AgentHandler{agent: store, log: logger, validator: validator.New()}
 }
 

@@ -1,4 +1,4 @@
-package service
+package agent_service
 
 import (
 	"context"
@@ -11,7 +11,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/lorsanstand/gontrol/internal/hub"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
-	"github.com/lorsanstand/gontrol/internal/hub/service/mocks"
+	"github.com/lorsanstand/gontrol/internal/hub/service"
+	"github.com/lorsanstand/gontrol/internal/hub/service/agent_service/mocks"
 	"github.com/lorsanstand/gontrol/internal/hub/store"
 	"github.com/lorsanstand/gontrol/internal/models"
 	"github.com/stretchr/testify/require"
@@ -78,7 +79,7 @@ func TestAgentService_Get(t *testing.T) {
 		},
 		{
 			name:      "agent not found",
-			expectErr: ErrAgentNotFound,
+			expectErr: service.ErrAgentNotFound,
 			expected:  nil,
 			setupMocks: func(r *mocks.MockagentRepository, s *mocks.MockagentStateRepository) {
 				r.EXPECT().GetAgentByID(gomock.Any(), id).Return(nil, store.ErrNotFound).Times(1)
@@ -345,7 +346,7 @@ func TestAgentService_EditNameAgent(t *testing.T) {
 		},
 		{
 			name:      "error agent not found",
-			expectErr: ErrAgentNotFound,
+			expectErr: service.ErrAgentNotFound,
 			setupMocks: func(r *mocks.MockagentRepository) {
 				r.EXPECT().EditNameByID(gomock.Any(), id, name).Return(store.ErrChangeData).Times(1)
 			},
@@ -395,7 +396,7 @@ func TestAgentService_EditDescAgent(t *testing.T) {
 		},
 		{
 			name:      "error agent not found",
-			expectErr: ErrAgentNotFound,
+			expectErr: service.ErrAgentNotFound,
 			setupMocks: func(r *mocks.MockagentRepository) {
 				r.EXPECT().EditDescByID(gomock.Any(), id, desc).Return(store.ErrChangeData).Times(1)
 			},
@@ -452,7 +453,7 @@ func TestAgentService_GetCommandSpecs(t *testing.T) {
 		},
 		{
 			name:      "error not found",
-			expectErr: ErrAgentNotFound,
+			expectErr: service.ErrAgentNotFound,
 			expected:  nil,
 			setupMocks: func(s *mocks.MockcommandSpecsRepository) {
 				s.EXPECT().GetCommandSpecs(gomock.Any(), id).Return(models.CommandSpecs{}, store.ErrNotFound).Times(1)

@@ -1,4 +1,4 @@
-package service
+package task_service
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
+	"github.com/lorsanstand/gontrol/internal/hub/service"
 	"github.com/lorsanstand/gontrol/internal/hub/store"
 	"github.com/lorsanstand/gontrol/internal/models"
 )
@@ -21,7 +22,7 @@ type TaskService struct {
 	genID     generatorID
 }
 
-func NewTasksService(
+func New(
 	logger *slog.Logger,
 	storage tasksRepository,
 	specs commandSpecsRepository,
@@ -44,14 +45,14 @@ func (t *TaskService) Add(ctx context.Context, taskCreate modelsHub.CreateTask) 
 	specs, err := t.specs.GetCommandSpecs(ctx, taskCreate.AgentID)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return nil, ErrAgentNotFound
+			return nil, service.ErrAgentNotFound
 		}
 
 		return nil, fmt.Errorf("get command specification: %w", err)
 	}
 
 	if err = specs.ValidateTask(taskSpecs); err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrValidation, err)
+		return nil, fmt.Errorf("%w: %w", service.ErrValidation, err)
 	}
 
 	task := modelsHub.Task{
@@ -66,7 +67,7 @@ func (t *TaskService) Add(ctx context.Context, taskCreate modelsHub.CreateTask) 
 	taskDB, err := t.store.CreateTask(ctx, task)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return nil, ErrAgentNotFound
+			return nil, service.ErrAgentNotFound
 		}
 
 		return nil, fmt.Errorf("create task: %w", err)
@@ -82,7 +83,7 @@ func (t *TaskService) Pop(ctx context.Context, agentID uuid.UUID) (*modelsHub.Ta
 	taskDB, err := t.store.NextTaskByAgentID(ctx, agentID)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return nil, ErrTaskNotFound
+			return nil, service.ErrTaskNotFound
 		}
 		return nil, fmt.Errorf("get next task: %w", err)
 	}
@@ -101,7 +102,7 @@ func (t *TaskService) SaveResult(ctx context.Context, id uuid.UUID, result []byt
 	err := t.store.EditExecMSByID(ctx, id, modelsHub.TaskStatusCompleted, execMS)
 	if err != nil {
 		if errors.Is(err, store.ErrChangeData) {
-			return ErrTaskNotFound
+			return service.ErrTaskNotFound
 		}
 		return fmt.Errorf("save result task: %w", err)
 	}
@@ -119,7 +120,7 @@ func (t *TaskService) GetByID(ctx context.Context, id uuid.UUID) (*modelsHub.Tas
 	taskDB, err := t.store.GetTaskByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return nil, ErrTaskNotFound
+			return nil, service.ErrTaskNotFound
 		}
 		return nil, fmt.Errorf("get task: %w", err)
 	}
@@ -149,7 +150,7 @@ func (t *TaskService) NewConnection(userID uuid.UUID) <-chan *modelsHub.TaskResu
 func (t *TaskService) CloseConnection(userID uuid.UUID) error {
 	if err := t.connStore.Close(userID); err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return ErrUserNotFound
+			return service.ErrUserNotFound
 		}
 
 		return fmt.Errorf("close connection: %w", err)

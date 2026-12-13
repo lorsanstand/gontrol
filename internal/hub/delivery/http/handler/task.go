@@ -9,17 +9,17 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
-	"github.com/lorsanstand/gontrol/internal/hub/service"
+	"github.com/lorsanstand/gontrol/internal/hub/service/task_service"
 	"github.com/lorsanstand/gontrol/internal/utils"
 )
 
 type TaskHandler struct {
 	log       *slog.Logger
-	task      *service.TaskService
+	task      *task_service.TaskService
 	validator *validator.Validate
 }
 
-func NewTaskHandler(logger *slog.Logger, task *service.TaskService) *TaskHandler {
+func NewTaskHandler(logger *slog.Logger, task *task_service.TaskService) *TaskHandler {
 	return &TaskHandler{task: task, log: logger, validator: validator.New()}
 }
 

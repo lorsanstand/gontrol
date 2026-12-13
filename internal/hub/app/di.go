@@ -16,7 +16,9 @@ import (
 	http2 "github.com/lorsanstand/gontrol/internal/hub/delivery/http"
 	"github.com/lorsanstand/gontrol/internal/hub/delivery/http/handler"
 	"github.com/lorsanstand/gontrol/internal/hub/delivery/http/middlewares"
-	"github.com/lorsanstand/gontrol/internal/hub/service"
+	"github.com/lorsanstand/gontrol/internal/hub/service/agent_service"
+	"github.com/lorsanstand/gontrol/internal/hub/service/hb_service"
+	"github.com/lorsanstand/gontrol/internal/hub/service/task_service"
 	in_memory "github.com/lorsanstand/gontrol/internal/hub/store/in-memory"
 	"github.com/lorsanstand/gontrol/internal/hub/store/postgres"
 	"github.com/lorsanstand/gontrol/internal/utils/logger"
@@ -33,9 +35,9 @@ type DI struct {
 	commandRepo    *postgres.CommandSpecsRepository
 	taskRepo       *postgres.TaskRepository
 
-	agentService     *service.AgentService
-	taskService      *service.TaskService
-	heartbeatService *service.HeartbeatService
+	agentService     *agent_service.AgentService
+	taskService      *task_service.TaskService
+	heartbeatService *hb_service.HeartbeatService
 
 	agentHandlers *handler.AgentHandler
 	taskHandlers  *handler.TaskHandler
@@ -127,25 +129,25 @@ func (d *DI) GetTaskRepo() *postgres.TaskRepository {
 	return d.taskRepo
 }
 
-func (d *DI) GetAgentService() *service.AgentService {
+func (d *DI) GetAgentService() *agent_service.AgentService {
 	if d.agentService == nil {
-		d.agentService = service.NewAgentService(d.GetLogger(), d.GetAgentRepo(), d.GetAgentStateRepo(), d.GetCommandRepo())
+		d.agentService = agent_service.New(d.GetLogger(), d.GetAgentRepo(), d.GetAgentStateRepo(), d.GetCommandRepo())
 	}
 
 	return d.agentService
 }
 
-func (d *DI) GetTaskService() *service.TaskService {
+func (d *DI) GetTaskService() *task_service.TaskService {
 	if d.taskService == nil {
-		d.taskService = service.NewTasksService(d.GetLogger(), d.GetTaskRepo(), d.GetCommandRepo(), d.GetTaskConnRepo())
+		d.taskService = task_service.New(d.GetLogger(), d.GetTaskRepo(), d.GetCommandRepo(), d.GetTaskConnRepo())
 	}
 
 	return d.taskService
 }
 
-func (d *DI) GetHeartbeatService() *service.HeartbeatService {
+func (d *DI) GetHeartbeatService() *hb_service.HeartbeatService {
 	if d.heartbeatService == nil {
-		d.heartbeatService = service.NewHeartbeatService(d.GetAgentService(), d.GetTaskService())
+		d.heartbeatService = hb_service.New(d.GetAgentService(), d.GetTaskService())
 	}
 
 	return d.heartbeatService

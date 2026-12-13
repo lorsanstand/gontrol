@@ -1,4 +1,4 @@
-package service
+package task_service
 
 import (
 	"context"
@@ -8,12 +8,22 @@ import (
 
 	"github.com/google/uuid"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
-	"github.com/lorsanstand/gontrol/internal/hub/service/mocks"
+	"github.com/lorsanstand/gontrol/internal/hub/service"
+	"github.com/lorsanstand/gontrol/internal/hub/service/task_service/mocks"
 	"github.com/lorsanstand/gontrol/internal/hub/store"
 	"github.com/lorsanstand/gontrol/internal/models"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 )
+
+type genIDMock struct {
+	err error
+	id  uuid.UUID
+}
+
+func (g genIDMock) gen() (uuid.UUID, error) {
+	return g.id, g.err
+}
 
 func newTaskServiceMock(r tasksRepository) *TaskService {
 	return &TaskService{log: &slog.Logger{}, store: r}
@@ -50,7 +60,7 @@ func TestTaskService_GetByID(t *testing.T) {
 		},
 		{
 			name:      "error not found",
-			expectErr: ErrTaskNotFound,
+			expectErr: service.ErrTaskNotFound,
 			expected:  nil,
 			setupMocks: func(r *mocks.MocktasksRepository) {
 				r.EXPECT().GetTaskByID(gomock.Any(), id).Return(nil, store.ErrNotFound).Times(1)
@@ -158,7 +168,7 @@ func TestTaskService_Pop(t *testing.T) {
 		},
 		{
 			name:      "error not found",
-			expectErr: ErrTaskNotFound,
+			expectErr: service.ErrTaskNotFound,
 			expected:  nil,
 			setupMocks: func(r *mocks.MocktasksRepository) {
 				r.EXPECT().NextTaskByAgentID(gomock.Any(), id).Return(nil, store.ErrNotFound).Times(1)
@@ -224,7 +234,7 @@ func TestTaskService_SaveResult(t *testing.T) {
 		},
 		{
 			name:      "error not found",
-			expectErr: ErrTaskNotFound,
+			expectErr: service.ErrTaskNotFound,
 			setupMocks: func(r *mocks.MocktasksRepository, c *mocks.MocktaskConnRepository) {
 				r.EXPECT().EditExecMSByID(gomock.Any(), id, modelsHub.TaskStatusCompleted, execMs).Return(store.ErrChangeData).Times(1)
 			},
@@ -275,7 +285,7 @@ func TestTaskService_CloseConnection(t *testing.T) {
 		},
 		{
 			name:      "error not found",
-			expectErr: ErrUserNotFound,
+			expectErr: service.ErrUserNotFound,
 			setupMocks: func(c *mocks.MocktaskConnRepository) {
 				c.EXPECT().Close(id).Return(store.ErrNotFound).Times(1)
 			},

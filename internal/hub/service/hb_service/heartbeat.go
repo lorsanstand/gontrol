@@ -1,10 +1,11 @@
-package service
+package hb_service
 
 import (
 	"context"
 	"errors"
 	"fmt"
 
+	"github.com/lorsanstand/gontrol/internal/hub/service"
 	"github.com/lorsanstand/gontrol/internal/models"
 )
 
@@ -14,7 +15,7 @@ type HeartbeatService struct {
 	task  taskService
 }
 
-func NewHeartbeatService(agent agentService, task taskService) *HeartbeatService {
+func New(agent agentService, task taskService) *HeartbeatService {
 	return &HeartbeatService{agent: agent, task: task}
 }
 
@@ -30,7 +31,7 @@ func (h *HeartbeatService) Handle(ctx context.Context, heartbeatReq models.Heart
 	h.agent.SetOnlineAgent(agent.ID)
 
 	task, err := h.task.Pop(ctx, agent.ID)
-	if err != nil && !errors.Is(err, ErrTaskNotFound) {
+	if err != nil && !errors.Is(err, service.ErrTaskNotFound) {
 		return nil, fmt.Errorf("pop task: %w", err)
 	}
 

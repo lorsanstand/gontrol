@@ -1,4 +1,4 @@
-package service
+package agent_service
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/lorsanstand/gontrol/internal/hub"
+	"github.com/lorsanstand/gontrol/internal/hub/service"
 	"github.com/lorsanstand/gontrol/internal/hub/store"
 
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
@@ -24,7 +25,7 @@ type AgentService struct {
 	log   *slog.Logger
 }
 
-func NewAgentService(
+func New(
 	logger *slog.Logger,
 	storage agentRepository,
 	state agentStateRepository,
@@ -39,7 +40,7 @@ func (a *AgentService) GetAll(ctx context.Context) ([]modelsHub.Agent, error) {
 	agentsDB, err := a.store.GetAllAgents(ctx)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return nil, ErrAgentNotFound
+			return nil, service.ErrAgentNotFound
 		}
 		return nil, fmt.Errorf("get agent: %w", err)
 	}
@@ -60,7 +61,7 @@ func (a *AgentService) Get(ctx context.Context, id uuid.UUID) (*modelsHub.Agent,
 
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return nil, ErrAgentNotFound
+			return nil, service.ErrAgentNotFound
 		}
 		return nil, fmt.Errorf("get agent: %w", err)
 	}
@@ -97,7 +98,7 @@ func (a *AgentService) Register(ctx context.Context, agentReq models.RegisterAge
 func (a *AgentService) EditNameAgent(ctx context.Context, id uuid.UUID, newName string) error {
 	if err := a.store.EditNameByID(ctx, id, newName); err != nil {
 		if errors.Is(err, store.ErrChangeData) {
-			return ErrAgentNotFound
+			return service.ErrAgentNotFound
 		}
 		return fmt.Errorf("edit agent name: %w", err)
 	}
@@ -110,7 +111,7 @@ func (a *AgentService) EditNameAgent(ctx context.Context, id uuid.UUID, newName 
 func (a *AgentService) EditDescAgent(ctx context.Context, id uuid.UUID, newDesc string) error {
 	if err := a.store.EditDescByID(ctx, id, newDesc); err != nil {
 		if errors.Is(err, store.ErrChangeData) {
-			return ErrAgentNotFound
+			return service.ErrAgentNotFound
 		}
 		return fmt.Errorf("edit agent description: %w", err)
 	}
@@ -130,7 +131,7 @@ func (a *AgentService) GetCommandSpecs(ctx context.Context, agentID uuid.UUID) (
 	specs, err := a.specs.GetCommandSpecs(ctx, agentID)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			return nil, ErrAgentNotFound
+			return nil, service.ErrAgentNotFound
 		}
 
 		return nil, fmt.Errorf("get command specification: %w", err)
