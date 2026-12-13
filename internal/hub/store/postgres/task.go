@@ -65,7 +65,7 @@ func (t *TaskRepository) GetTaskByID(ctx context.Context, id uuid.UUID) (*models
 			return nil, store.ErrNotFound
 		}
 
-		return nil, fmt.Errorf("select agent into DB: %w", err)
+		return nil, fmt.Errorf("select task into DB: %w", err)
 	}
 
 	return toTask(taskDB)

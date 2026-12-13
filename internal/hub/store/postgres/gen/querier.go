@@ -13,10 +13,12 @@ import (
 )
 
 type Querier interface {
+	AddUser(ctx context.Context, arg AddUserParams) (AddUserRow, error)
 	CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent, error)
 	CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error)
 	DeleteAgentByID(ctx context.Context, id uuid.UUID) (sql.Result, error)
 	DeleteTaskByID(ctx context.Context, id uuid.UUID) (sql.Result, error)
+	DeleteUserByID(ctx context.Context, id uuid.UUID) (sql.Result, error)
 	EditDescAgentByID(ctx context.Context, arg EditDescAgentByIDParams) (sql.Result, error)
 	EditExecuteTaskByID(ctx context.Context, arg EditExecuteTaskByIDParams) (sql.Result, error)
 	EditNameAgentByID(ctx context.Context, arg EditNameAgentByIDParams) (sql.Result, error)
@@ -26,6 +28,9 @@ type Querier interface {
 	GetCommandsByAgentID(ctx context.Context, agentID uuid.UUID) (json.RawMessage, error)
 	GetTaskByID(ctx context.Context, id uuid.UUID) (Task, error)
 	GetTasksByAgentID(ctx context.Context, agentID uuid.UUID) ([]Task, error)
+	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
+	GetUserByUsername(ctx context.Context, username string) (User, error)
+	GetUsers(ctx context.Context, arg GetUsersParams) ([]GetUsersRow, error)
 	NextTaskByAgentID(ctx context.Context, agentID uuid.UUID) (Task, error)
 	SetCommandsByAgentID(ctx context.Context, arg SetCommandsByAgentIDParams) error
 }

@@ -34,3 +34,11 @@ type Task struct {
 	ExecMs    *int
 	CreatedAt time.Time
 }
+
+type User struct {
+	ID           uuid.UUID
+	Username     string
+	PasswordHash string
+	IsAdmin      bool
+	CreatedAt    time.Time
+}

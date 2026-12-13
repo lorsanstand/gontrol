@@ -53,3 +53,22 @@ func toCommands(data json.RawMessage) (models.CommandSpecs, error) {
 
 	return commands, nil
 }
+
+func toUser(userDB gen.GetUserByIDRow) (*modelsHub.User, error) {
+	return &modelsHub.User{
+		ID:        userDB.ID,
+		Username:  userDB.Username,
+		IsAdmin:   userDB.IsAdmin,
+		CreatedAt: userDB.CreatedAt,
+	}, nil
+}
+
+func toUserWithPasswordHash(userDB gen.User) (*modelsHub.UserWithPasswordHash, error) {
+	return &modelsHub.UserWithPasswordHash{
+		ID:           userDB.ID,
+		Username:     userDB.Username,
+		IsAdmin:      userDB.IsAdmin,
+		PasswordHash: userDB.PasswordHash,
+		CreatedAt:    userDB.CreatedAt,
+	}, nil
+}
