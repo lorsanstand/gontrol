@@ -106,6 +106,8 @@ func (u *UserRepository) CreateUser(ctx context.Context, user modelsHub.UserWith
 				return nil, store.ErrAlreadyExists
 			}
 		}
+
+		return nil, fmt.Errorf("insert new user into DB: %w", err)
 	}
 
 	newUser := modelsHub.User{
@@ -117,3 +119,5 @@ func (u *UserRepository) CreateUser(ctx context.Context, user modelsHub.UserWith
 
 	return &newUser, nil
 }
+
+// TODO: Создать команду для повышения в статус админа
