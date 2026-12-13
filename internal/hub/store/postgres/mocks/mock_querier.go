@@ -44,6 +44,21 @@ func (m *MockQuerier) EXPECT() *MockQuerierMockRecorder {
 	return m.recorder
 }
 
+// AddUser mocks base method.
+func (m *MockQuerier) AddUser(ctx context.Context, arg postgres.AddUserParams) (postgres.AddUserRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddUser", ctx, arg)
+	ret0, _ := ret[0].(postgres.AddUserRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AddUser indicates an expected call of AddUser.
+func (mr *MockQuerierMockRecorder) AddUser(ctx, arg any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddUser", reflect.TypeOf((*MockQuerier)(nil).AddUser), ctx, arg)
+}
+
 // CreateAgent mocks base method.
 func (m *MockQuerier) CreateAgent(ctx context.Context, arg postgres.CreateAgentParams) (postgres.Agent, error) {
 	m.ctrl.T.Helper()
@@ -102,6 +117,21 @@ func (m *MockQuerier) DeleteTaskByID(ctx context.Context, id uuid.UUID) (sql.Res
 func (mr *MockQuerierMockRecorder) DeleteTaskByID(ctx, id any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteTaskByID", reflect.TypeOf((*MockQuerier)(nil).DeleteTaskByID), ctx, id)
+}
+
+// DeleteUserByID mocks base method.
+func (m *MockQuerier) DeleteUserByID(ctx context.Context, id uuid.UUID) (sql.Result, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteUserByID", ctx, id)
+	ret0, _ := ret[0].(sql.Result)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteUserByID indicates an expected call of DeleteUserByID.
+func (mr *MockQuerierMockRecorder) DeleteUserByID(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteUserByID", reflect.TypeOf((*MockQuerier)(nil).DeleteUserByID), ctx, id)
 }
 
 // EditDescAgentByID mocks base method.
@@ -237,6 +267,51 @@ func (m *MockQuerier) GetTasksByAgentID(ctx context.Context, agentID uuid.UUID) 
 func (mr *MockQuerierMockRecorder) GetTasksByAgentID(ctx, agentID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTasksByAgentID", reflect.TypeOf((*MockQuerier)(nil).GetTasksByAgentID), ctx, agentID)
+}
+
+// GetUserByID mocks base method.
+func (m *MockQuerier) GetUserByID(ctx context.Context, id uuid.UUID) (postgres.GetUserByIDRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetUserByID", ctx, id)
+	ret0, _ := ret[0].(postgres.GetUserByIDRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetUserByID indicates an expected call of GetUserByID.
+func (mr *MockQuerierMockRecorder) GetUserByID(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserByID", reflect.TypeOf((*MockQuerier)(nil).GetUserByID), ctx, id)
+}
+
+// GetUserByUsername mocks base method.
+func (m *MockQuerier) GetUserByUsername(ctx context.Context, username string) (postgres.User, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetUserByUsername", ctx, username)
+	ret0, _ := ret[0].(postgres.User)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetUserByUsername indicates an expected call of GetUserByUsername.
+func (mr *MockQuerierMockRecorder) GetUserByUsername(ctx, username any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserByUsername", reflect.TypeOf((*MockQuerier)(nil).GetUserByUsername), ctx, username)
+}
+
+// GetUsers mocks base method.
+func (m *MockQuerier) GetUsers(ctx context.Context, arg postgres.GetUsersParams) ([]postgres.GetUsersRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetUsers", ctx, arg)
+	ret0, _ := ret[0].([]postgres.GetUsersRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetUsers indicates an expected call of GetUsers.
+func (mr *MockQuerierMockRecorder) GetUsers(ctx, arg any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUsers", reflect.TypeOf((*MockQuerier)(nil).GetUsers), ctx, arg)
 }
 
 // NextTaskByAgentID mocks base method.
