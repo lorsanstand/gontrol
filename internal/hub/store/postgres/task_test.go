@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgerrcode"
+	"github.com/jackc/pgx/v5/pgconn"
 	modelsHub "github.com/lorsanstand/gontrol/internal/hub/models"
 	"github.com/lorsanstand/gontrol/internal/hub/store"
 	gen "github.com/lorsanstand/gontrol/internal/hub/store/postgres/gen"
@@ -274,6 +276,50 @@ func TestTaskRepository_CreateTask_Successful(t *testing.T) {
 	task, err := repo.CreateTask(ctx, *expected)
 	require.NoError(t, err)
 	require.Equal(t, expected, task)
+}
+
+func TestTaskRepository_CreateTask_AgentNotFound(t *testing.T) {
+	ctl := gomock.NewController(t)
+	defer ctl.Finish()
+	q := mocks.NewMockQuerier(ctl)
+	repo := newTaskRepo(q)
+
+	ctx := context.Background()
+	id := uuid.New()
+	execMs := 50
+	m := map[string]string{"test": "test"}
+
+	data, err := json.Marshal(m)
+	if err != nil {
+		panic(err)
+	}
+
+	taskDB := gen.Task{
+		ID:        id,
+		AgentID:   uuid.New(),
+		Status:    string(modelsHub.TaskStatusCompleted),
+		Command:   "test_command",
+		Args:      data,
+		ExecMs:    &execMs,
+		CreatedAt: time.Now(),
+	}
+
+	taskCreate := gen.CreateTaskParams{
+		ID:      taskDB.ID,
+		AgentID: taskDB.AgentID,
+		Status:  taskDB.Status,
+		Command: taskDB.Command,
+		Args:    taskDB.Args,
+		ExecMs:  taskDB.ExecMs,
+	}
+
+	expected, err := toTask(taskDB)
+	require.NoError(t, err)
+
+	q.EXPECT().CreateTask(ctx, taskCreate).Return(taskDB, &pgconn.PgError{Code: pgerrcode.ForeignKeyViolation}).Times(1)
+	task, err := repo.CreateTask(ctx, *expected)
+	require.ErrorIs(t, store.ErrNotFound, err)
+	require.Nil(t, task)
 }
 
 func TestTaskRepository_CreateTask_UnhandledError(t *testing.T) {
