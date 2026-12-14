@@ -36,7 +36,7 @@ func (t *TaskHandler) PostCreateTask(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err = t.validator.StructCtx(ctx, taskRequest); err != nil {
-		utils.WriteError(w, err.Error(), http.StatusBadRequest)
+		utils.WriteError(w, utils.FormatValidationErrors(err), http.StatusBadRequest)
 		return
 	}
 

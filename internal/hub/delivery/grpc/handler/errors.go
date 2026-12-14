@@ -21,7 +21,12 @@ func returnCode(err error) error {
 	case errors.Is(err, service.ErrTaskNotFound):
 		return ErrTaskNotFound
 	case errors.Is(err, service.ErrValidation):
-		return status.Error(codes.InvalidArgument, err.Error())
+		errDesc := err.Error()
+		if v, ok := errors.AsType[*service.ValidationError](err); ok {
+			errDesc = v.Desc
+		}
+
+		return status.Error(codes.InvalidArgument, errDesc)
 	default:
 		return ErrUnhandled
 	}

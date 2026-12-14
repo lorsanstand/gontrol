@@ -86,7 +86,7 @@ func (a *AgentHandler) PatchEditName(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err = a.validator.StructCtx(ctx, body); err != nil {
-		utils.WriteError(w, err.Error(), http.StatusBadRequest)
+		utils.WriteError(w, utils.FormatValidationErrors(err), http.StatusBadRequest)
 		return
 	}
 
@@ -126,7 +126,7 @@ func (a *AgentHandler) PatchEditDesc(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err = a.validator.StructCtx(ctx, body); err != nil {
-		utils.WriteError(w, err.Error(), http.StatusBadRequest)
+		utils.WriteError(w, utils.FormatValidationErrors(err), http.StatusBadRequest)
 		return
 	}
 

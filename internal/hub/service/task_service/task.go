@@ -52,7 +52,7 @@ func (t *TaskService) Add(ctx context.Context, taskCreate modelsHub.CreateTask) 
 	}
 
 	if err = specs.ValidateTask(taskSpecs); err != nil {
-		return nil, fmt.Errorf("%w: %w", service.ErrValidation, err)
+		return nil, &service.ValidationError{Desc: err.Error()}
 	}
 
 	task := modelsHub.Task{
