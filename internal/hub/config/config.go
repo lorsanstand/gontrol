@@ -8,16 +8,22 @@ import (
 )
 
 type Config struct {
-	Port       int        `env:"HTTP_PORT" envDefault:"5467"`
-	GrpcPort   int        `env:"GRPC_PORT" envDefault:"5468"`
-	LogLevel   slog.Level `env:"LOG_LEVEL" envDefault:"WARN"`
-	LogFormat  string     `env:"LOG_FORMAT" envDefault:"auto"`
-	DBPort     int        `env:"DB_PORT,required"`
-	DBHost     string     `env:"DB_HOST,required"`
-	DBPassword string     `env:"DB_PASS,required"`
-	DBUser     string     `env:"DB_USER,required"`
-	DBName     string     `env:"DB_NAME,required"`
-	DBModeSSL  string     `env:"DB_SSL_MODE" envDefault:"disable"`
+	Port     int `env:"HTTP_PORT" envDefault:"5467"`
+	GrpcPort int `env:"GRPC_PORT" envDefault:"5468"`
+
+	LogLevel  slog.Level `env:"LOG_LEVEL" envDefault:"WARN"`
+	LogFormat string     `env:"LOG_FORMAT" envDefault:"auto"`
+
+	DBPort     int    `env:"DB_PORT,required"`
+	DBHost     string `env:"DB_HOST,required"`
+	DBPassword string `env:"DB_PASS,required"`
+	DBUser     string `env:"DB_USER,required"`
+	DBName     string `env:"DB_NAME,required"`
+	DBModeSSL  string `env:"DB_SSL_MODE" envDefault:"disable"`
+
+	HashMemory      uint32 `env:"HASH_MEMORY" envDefault:"19456"`
+	HashIterations  uint32 `env:"HASH_ITERATIONS" envDefault:"2"`
+	HashParallelism uint32 `env:"HASH_PARALLELISM" envDefault:"1"`
 }
 
 func Load() (*Config, error) {

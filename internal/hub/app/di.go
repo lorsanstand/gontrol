@@ -21,6 +21,7 @@ import (
 	"github.com/lorsanstand/gontrol/internal/hub/service/task_service"
 	in_memory "github.com/lorsanstand/gontrol/internal/hub/store/in-memory"
 	"github.com/lorsanstand/gontrol/internal/hub/store/postgres"
+	"github.com/lorsanstand/gontrol/internal/utils/hash"
 	"github.com/lorsanstand/gontrol/internal/utils/logger"
 )
 
@@ -28,6 +29,7 @@ type DI struct {
 	cfg    *config.Config
 	logger *slog.Logger
 	db     *sql.DB
+	hasher *hash.Hasher
 
 	stateAgentRepo *in_memory.AgentStateStore
 	taskConnRepo   *in_memory.TaskConnStore
@@ -87,6 +89,16 @@ func (d *DI) GetDB() *sql.DB {
 	}
 
 	return d.db
+}
+
+func (d *DI) GetHasher() *hash.Hasher {
+	if d.hasher == nil {
+		cfg := d.GetCfg()
+
+		d.hasher = hash.InitHasher(cfg.HashMemory, cfg.HashIterations, cfg.HashParallelism)
+	}
+
+	return d.hasher
 }
 
 func (d *DI) GetAgentStateRepo() *in_memory.AgentStateStore {
