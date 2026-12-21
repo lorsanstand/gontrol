@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS Refresh_Tokens (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL,
+    token_hash TEXT NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES Users (id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+    );

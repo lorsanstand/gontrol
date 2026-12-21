@@ -25,6 +25,14 @@ type Command struct {
 	Commands json.RawMessage
 }
 
+type RefreshToken struct {
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	TokenHash string
+	ExpiresAt time.Time
+	CreatedAt time.Time
+}
+
 type Task struct {
 	ID        uuid.UUID
 	AgentID   uuid.UUID

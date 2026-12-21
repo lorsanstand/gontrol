@@ -17,7 +17,7 @@ type Agent struct {
 }
 
 type EditNameAgent struct {
-	Name string `json:"Name" validate:"required,min=3,max=30"`
+	Name string `json:"name" validate:"required,min=3,max=30"`
 }
 
 type EditDescAgent struct {

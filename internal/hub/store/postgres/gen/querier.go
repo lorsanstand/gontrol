@@ -13,7 +13,9 @@ import (
 )
 
 type Querier interface {
+	AddToken(ctx context.Context, arg AddTokenParams) (RefreshToken, error)
 	AddUser(ctx context.Context, arg AddUserParams) (AddUserRow, error)
+	CheckExistsTokenByHash(ctx context.Context, tokenHash string) (bool, error)
 	CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent, error)
 	CreateTask(ctx context.Context, arg CreateTaskParams) (Task, error)
 	DeleteAgentByID(ctx context.Context, id uuid.UUID) (sql.Result, error)
@@ -28,10 +30,14 @@ type Querier interface {
 	GetCommandsByAgentID(ctx context.Context, agentID uuid.UUID) (json.RawMessage, error)
 	GetTaskByID(ctx context.Context, id uuid.UUID) (Task, error)
 	GetTasksByAgentID(ctx context.Context, agentID uuid.UUID) ([]Task, error)
+	GetTokenByHash(ctx context.Context, tokenHash string) (RefreshToken, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (GetUserByIDRow, error)
 	GetUserByUsername(ctx context.Context, username string) (User, error)
 	GetUsers(ctx context.Context, arg GetUsersParams) ([]GetUsersRow, error)
 	NextTaskByAgentID(ctx context.Context, agentID uuid.UUID) (Task, error)
+	RevokeTokenByHash(ctx context.Context, tokenHash string) (sql.Result, error)
+	RevokeTokensByUserID(ctx context.Context, userID uuid.UUID) (sql.Result, error)
+	RotateTokenByHash(ctx context.Context, arg RotateTokenByHashParams) (sql.Result, error)
 	SetCommandsByAgentID(ctx context.Context, arg SetCommandsByAgentIDParams) error
 }
 
